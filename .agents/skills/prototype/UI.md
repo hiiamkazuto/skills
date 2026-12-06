@@ -1,64 +1,64 @@
-# UI Prototype
+# UIプロトタイプ
 
-Generate **several radically different UI variations** on a single route, switchable from a floating bottom bar. The user flips between variants in the browser, picks one (or steals bits from each), then throws the rest away.
+単一のルート上で**構造的に大きく異なる複数のUIバリエーション**を生成し、画面下部のフローティングバーから切り替えられるようにする。ユーザーはブラウザ上でバリエーションを見比べ、1つを選ぶ（あるいは各案の良いとこ取りをする）と、残りは破棄する。
 
-If the question is about logic/state rather than what something looks like, this is the wrong branch. Use [LOGIC.md](LOGIC.md).
+もし疑問が見た目ではなくロジック／状態に関するものであれば、この分岐は間違いである。[LOGIC.md](LOGIC.md) を使うこと。
 
-## When this is the right shape
+## この形が適しているとき
 
-- "What should this page look like?"
-- "I want to see a few options for this dashboard before committing."
-- "Try a different layout for the settings screen."
-- Any time the user would otherwise spend a day picking between three vague mockups in their head.
+- 「このページはどんな見た目にすべきか？」
+- 「決める前に、このダッシュボードの案をいくつか見比べてみたい。」
+- 「設定画面で別のレイアウトを試したい。」
+- 頭の中で3つの曖昧なモックアップの間を行き来して1日潰してしまいそうなあらゆる場面。
 
-## Two sub-shapes: strongly prefer sub-shape A
+## 2つのサブ形状：サブ形状Aを強く優先する
 
-A UI prototype is much easier to judge when it's **butting up against the rest of the app**: real header, real sidebar, real data, real density. A throwaway route on its own is a vacuum: every variant looks fine in isolation. Default to sub-shape A whenever there's a plausible existing page to host the variants. Only reach for sub-shape B if the prototype genuinely has no nearby home.
+UIプロトタイプは、**アプリの他の部分と隣り合っている状態**――本物のヘッダー、本物のサイドバー、本物のデータ、本物の情報密度――のほうが圧倒的に判断しやすい。独立した使い捨てルートは真空状態であり、どのバリエーションも単体で見ればそれなりに見えてしまう。バリエーションを載せられる妥当な既存ページがあるなら、デフォルトでサブ形状Aを選ぶ。本当に近くに置き場所がない場合にのみサブ形状Bを選ぶ。
 
-### Sub-shape A: adjustment to an existing page (preferred)
+### サブ形状A：既存ページへの組み込み（推奨）
 
-The route already exists. Variants are rendered **on the same route**, gated by a `?variant=` URL search param. The existing data fetching, params, and auth all stay. Only the rendering swaps. This is the default; pick it unless there's a specific reason not to.
+ルートはすでに存在する。バリエーションは**同じルート上**に描画し、URLクエリパラメータ `?variant=` で切り替える。既存のデータ取得、パラメータ、認証はそのまま残し、描画部分だけを差し替える。これがデフォルトであり、そうしない明確な理由がない限りこちらを選ぶ。
 
-If the prototype is for something that doesn't yet have a page but *would naturally live inside one* (a new section of the dashboard, a new card on the settings screen, a new step in an existing flow), it's still sub-shape A. Mount the variants inside the host page.
+まだ専用ページがない機能であっても、*既存ページの中に自然に収まるもの*（ダッシュボードの新しいセクション、設定画面の新しいカード、既存フローの新しいステップなど）であればサブ形状Aに該当する。ホストとなるページの中にバリエーションをマウントする。
 
-### Sub-shape B: a new page (last resort)
+### サブ形状B：新規ページ（最終手段）
 
-Only use this when the thing being prototyped genuinely has no existing page to live inside (e.g. an entirely new top-level surface, or a flow that can't be embedded anywhere sensible).
+プロトタイプ対象を収められる既存ページが本当に存在しない場合（完全に新しいトップレベル画面や、どこにも自然に埋め込めないフローなど）にのみ使う。
 
-Create a **throwaway route** following whatever routing convention the project already uses. Don't invent a new top-level structure. Name it so it's obviously a prototype (e.g. include the word `prototype` in the path or filename). Same `?variant=` pattern.
+プロジェクト既存のルーティング規約に従って**使い捨てルート**を作成する。新しいトップレベル構造を勝手に作らない。プロトタイプであることが一目で分かる命名にする（例：パスやファイル名に `prototype` を含める）。`?variant=` パターンは同じ。
 
-Before committing to sub-shape B, sanity-check: is there really no existing page this could be embedded in? An empty route hides design problems that a populated one would expose.
+サブ形状Bに踏み切る前に必ず確認する。本当にこれを埋め込める既存ページはないか？空のルートは、要素が詰まったページなら露呈する設計上の問題を隠してしまう。
 
-In both sub-shapes the floating bottom bar is identical.
+どちらのサブ形状でも、下部のフローティングバーはまったく同じものを使う。
 
-## Process
+## プロセス
 
-### 1. State the question and pick N
+### 1. 疑問を明文化し、バリエーション数 N を決める
 
-Default to **3 variants**. More than 5 stops being radically different and starts being noise, so cap there.
+デフォルトは **3バリエーション**。5つを超えると「根本的に異なる案」ではなくノイズになり始めるため、上限は5つとする。
 
-Write down the plan in one line, in the prototype's location or a top-of-file comment:
+プロトタイプの配置先またはファイル冒頭のコメントに、計画を1行で書き残す：
 
-> "Three variants of the settings page, switchable via `?variant=`, on the existing `/settings` route."
+> 「既存の `/settings` ルート上で、`?variant=` により切り替え可能な設定ページの3バリエーション。」
 
-This works whether the user is here to push back or not.
+これにより、ユーザーがその場で口を出せる状況でもそうでない状況でも機能する。
 
-### 2. Generate radically different variants
+### 2. 根本的に異なるバリエーションを生成する
 
-Draft each variant. Hold each one to:
+各バリエーションを下書きする。それぞれ以下を満たすこと：
 
-- The page's purpose and the data it has access to.
-- The project's component library / styling system (TailwindCSS, shadcn, MUI, plain CSS, whatever).
-- A clear exported component name, e.g. `VariantA`, `VariantB`, `VariantC`.
+- ページの目的と、アクセス可能なデータに即していること。
+- プロジェクトのコンポーネントライブラリ／スタイリングシステム（TailwindCSS、shadcn、MUI、素のCSSなど）を使うこと。
+- 明確なエクスポートコンポーネント名（例：`VariantA`, `VariantB`, `VariantC`）を持つこと。
 
-Variants must be **structurally different**: different layout, different information hierarchy, different primary affordance, not just different colours. Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two drafts come out too similar, redo one with explicit "do not use a card grid" guidance.
+バリエーションは**構造的に異なっている**必要がある。レイアウト、情報階層、主要なアフォーダンスが異なるのであって、単に色を変えただけではない。カードグリッドを少し変えただけの3案はUIプロトタイプではなく壁紙だ。2つの案が似通ってしまったら、「カードグリッドを使わないこと」と明示的に制約をかけて片方を作り直す。
 
-### 3. Wire them together
+### 3. それらを繋ぎ込む
 
-Create a single switcher component on the route:
+ルート上に単一のスイッチャーコンポーネントを配置する：
 
 ```tsx
-// pseudo-code, adapt to the project's framework
+// 擬似コード：プロジェクトのフレームワークに合わせて調整すること
 const variant = searchParams.get('variant') ?? 'A';
 return (
   <>
@@ -70,43 +70,43 @@ return (
 );
 ```
 
-For sub-shape A (existing page): keep all the existing data fetching above the switcher; only the rendered subtree changes per variant.
+サブ形状A（既存ページ）の場合：既存のデータ取得はすべてスイッチャーより上に残し、バリエーションごとに描画するサブツリーだけを切り替える。
 
-For sub-shape B (new page): the throwaway route under `/prototype/<name>` mounts the same switcher.
+サブ形状B（新規ページ）の場合：`/prototype/<name>` 配下の使い捨てルートに同じスイッチャーをマウントする。
 
-### 4. Build the floating switcher
+### 4. フローティングスイッチャーを構築する
 
-A small fixed-position bar at the bottom-centre of the screen with three pieces:
+画面下部中央に固定表示する小さなバーで、3つの要素を持つ：
 
-- **Left arrow**: cycles to the previous variant (wraps around).
-- **Variant label**: shows the current variant key and, if the variant exports a name, that name too. e.g. `B (Sidebar layout)`.
-- **Right arrow**: cycles forward (wraps around).
+- **左矢印**：前のバリエーションへ切り替える（ループする）。
+- **バリエーションラベル**：現在のバリエーションキーと、バリエーションが名前をエクスポートしていればその名前も表示する（例：`B (Sidebar layout)`）。
+- **右矢印**：次のバリエーションへ切り替える（ループする）。
 
-Behaviour:
+挙動：
 
-- Clicking an arrow updates the URL search param (use the framework's router, e.g. `router.replace` on Next, `navigate` on React Router, etc) so the variant is shareable and reload-stable.
-- Keyboard: `←` and `→` arrow keys also cycle. Don't intercept arrow keys when an `<input>`, `<textarea>`, or `[contenteditable]` is focused.
-- Visually distinct from the page (e.g. high-contrast pill, subtle shadow) so it's obviously not part of the design being evaluated.
-- Hidden in production builds: gate on `process.env.NODE_ENV !== 'production'` or an equivalent check, so a stray prototype merge can't ship the bar to users.
+- 矢印をクリックするとURLクエリパラメータを更新する（Nextなら `router.replace`、React Routerなら `navigate` などフレームワークのルーターを使用）ことで、URL共有可能かつリロードしても状態が維持されるようにする。
+- キーボード：`←` と `→` キーでも切り替えられるようにする。ただし `<input>`, `<textarea>`, `[contenteditable]` にフォーカスがあるときは矢印キーを横取りしない。
+- 評価対象のページデザインとは視覚的に明確に区別する（高コントラストのピル型、控えめな影など）ことで、評価対象の一部ではないことが一目で分かるようにする。
+- 本番ビルドでは非表示にする。`process.env.NODE_ENV !== 'production'` などのチェックでガードし、うっかりプロトタイプをマージしてもユーザーにバーが届かないようにする。
 
-Put the switcher in a single shared component so both sub-shapes can reuse it. Locate it wherever shared UI lives in the project.
+スイッチャーは単一の共有コンポーネントとして作り、両方のサブ形状から再利用できるようにする。プロジェクトの共有UI置き場に配置する。
 
-### 5. Hand it over
+### 5. 手渡す
 
-Surface the URL (and the `?variant=` keys). The user will flip through whenever they get to it. The interesting feedback is usually **"I want the header from B with the sidebar from C"**, which is the actual design they want.
+URL（および `?variant=` のキー）をユーザーに共有する。ユーザーは都合のよいタイミングで切り替えて確認する。本当に価値のあるフィードバックはたいてい**「BのヘッダーとCのサイドバーを組み合わせたい」**といった形になり、それこそが求めていた実際のデザインである。
 
-### 6. Capture the answer and clean up
+### 6. 答えを記録し、片付ける
 
-Once a variant has won, capture the answer (which variant and why), then capture the prototype the way the [SKILL](SKILL.md) describes. Fold the winner into the real code and move the rest onto the throwaway branch, not into main:
+採用するバリエーションが決まったら、答え（どの案をなぜ選んだか）を記録し、[SKILL](SKILL.md) の説明通りにプロトタイプを保全する。採用案を本番コードに取り込み、残りは `main` ではなく使い捨てブランチへ移す：
 
-- **Sub-shape A**: fold the winner into the existing page; drop the losing variants and the switcher from main.
-- **Sub-shape B**: promote the winning variant to a real route; drop the throwaway route and the switcher from main.
+- **サブ形状A**：採用案を既存ページに取り込み、不採用のバリエーションとスイッチャーを `main` から削除する。
+- **サブ形状B**：採用案を正規ルートに昇格させ、使い捨てルートとスイッチャーを `main` から削除する。
 
-The full set of variants is the primary source, so it lands on the throwaway branch, not the bin, since variant components and the switcher left in the main branch rot fast and confuse the next reader.
+バリエーション一式は一次資料なのでゴミ箱ではなく使い捨てブランチに残す。バリエーション用コンポーネントやスイッチャーを `main` ブランチに放置すると急速に腐敗し、次に読む人を混乱させるからだ。
 
-## Anti-patterns
+## アンチパターン
 
-- **Variants that differ only in colour or copy.** That's a tweak, not a prototype. Real variants disagree about structure.
-- **Sharing too much code between variants.** A shared `<Header>` is fine; a shared `<Layout>` defeats the point. Each variant should be free to throw out the layout.
-- **Wiring variants to real mutations.** Read-only prototypes are fine. If a variant needs to mutate, point it at a stub: the question is "what should this look like", not "does the backend work".
-- **Promoting the prototype directly to production.** The variant code was written under prototype constraints (no tests, minimal error handling). Rewrite it properly when you fold it in.
+- **色や文言だけを変えたバリエーション。** それは微調整であってプロトタイプではない。本物のバリエーションは構造レベルで意見を異にする。
+- **バリエーション間でコードを共有しすぎる。** 共通の `<Header>` なら構わないが、共通の `<Layout>` を使うと本末転倒になる。各バリエーションがレイアウトを丸ごと捨てられる自由を保つこと。
+- **バリエーションを本番のミューテーションに繋ぐ。** 読み取り専用のプロトタイプで十分だ。更新操作が必要ならスタブに向ける。問われているのは「どんな見た目にすべきか」であり、「バックエンドが動くか」ではない。
+- **プロトタイプをそのまま本番に昇格させる。** バリエーションのコードはプロトタイプ前提（テストなし、最小限のエラーハンドリング）で書かれている。本番に取り込むときはきちんと書き直すこと。

@@ -1,26 +1,26 @@
 ---
 name: prototype
-description: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
+description: 設計上の疑問に答えるための使い捨てプロトタイプを作成する。ユーザーが状態モデルやロジックの手触りを確かめたいとき、またはUIの見た目を探索したいときに使用する。
 ---
 
-# Prototype
+# プロトタイプ
 
-A prototype is **throwaway code that answers a question**. The question decides the shape.
+プロトタイプとは**ある疑問に答えるための使い捨てコード**である。疑問の種類によって、作るべき形が決まる。
 
-## Pick a branch
+## 分岐を選ぶ
 
-Identify which question is being answered, using the user's prompt, the surrounding code, or by asking if the user is around:
+ユーザーのプロンプトや周囲のコードから、あるいはユーザーがその場にいるなら直接尋ねて、どちらの疑問に答えるのかを特定する：
 
-- **"Does this logic / state model feel right?"** → read [LOGIC.md](LOGIC.md).
-- **"What should this look like?"** → read [UI.md](UI.md).
+- **「このロジック／状態モデルはしっくりくるか？」** → [LOGIC.md](LOGIC.md) を読む。
+- **「これはどんな見た目にすべきか？」** → [UI.md](UI.md) を読む。
 
-The two branches produce very different artifacts, so getting this wrong wastes the whole prototype. If the question is genuinely ambiguous and the user isn't reachable, default to whichever branch better matches the surrounding code (a backend module → logic; a page or component → UI) and state the assumption at the top of the prototype.
+この2つの分岐ではまったく異なる成果物が作られるため、ここを間違えるとプロトタイプ全体が無駄になる。疑問が本当に曖昧でユーザーにも連絡がつかない場合は、周囲のコードにより合致する分岐（バックエンドのモジュールならロジック、ページやコンポーネントならUI）をデフォルトとして選び、その前提をプロトタイプの冒頭に明記する。
 
-## Rules that apply to both
+## 両方に共通するルール
 
-1. **Throwaway from day one, and clearly marked as such.** Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) so context is obvious, but name it so a casual reader can see it's a prototype, not production. For throwaway UI routes, obey whatever routing convention the project already uses; don't invent a new top-level structure.
-2. **Trivial to run.** A UI prototype starts from one command in the project's task runner: `pnpm <name>`, `python <path>`, `bun <path>`, etc. A logic demo is a single HTML file the user double-clicks. Either way, no thinking required to start it.
-3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear "PROTOTYPE, wipe me" name.
-4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast.
-5. **Surface the state.** After every action (logic) or on every variant switch (UI), print or render the full relevant state so the user can see what changed.
-6. **Capture it when done.** Fold any validated decision into the real code, then capture the prototype itself as a **primary source**: commit it to a throwaway branch, out of main, and leave a context pointer to that branch on the implementation issue. Capture the answer too (the verdict and the question it settled) in the issue or a commit. The main branch keeps only the validated decision.
+1. **最初から使い捨てとして作り、そうと分かるように明示する。** 文脈が分かりやすいよう、プロトタイプのコードは実際に使われる場所の近く（プロトタイプ対象のモジュールやページの隣）に配置しつつ、一見して本番コードではなくプロトタイプだと分かる命名にする。使い捨てのUIルートを作る場合は、プロジェクト既存のルーティング規約に従い、新しいトップレベル構造を勝手に作らない。
+2. **起動を極限まで簡単にする。** UIプロトタイプはプロジェクトのタスクランナーの1コマンド（`pnpm <name>`, `python <path>`, `bun <path>` など）で起動できるようにする。ロジックのデモはユーザーがダブルクリックするだけで開ける単一のHTMLファイルにする。どちらにせよ、起動するのに頭を使わせない。
+3. **デフォルトでは永続化しない。** 状態はメモリ上に置く。永続化はプロトタイプが*検証する*対象であり、プロトタイプが依存すべきものではない。疑問が明示的にデータベースに関わる場合は、スクラッチ用のDBか「PROTOTYPE, wipe me」と明確に分かる名前のローカルファイルを使う。
+4. **仕上げは省く。** テストも、プロトタイプを*動かせる*最低限を超えるエラーハンドリングも、抽象化も不要。目的は素早く学びを得ることだ。
+5. **状態を可視化する。** すべてのアクションの後（ロジック）またはすべてのバリエーション切り替え時（UI）に、関連する状態全体を出力・描画し、何が変わったのかユーザーに見えるようにする。
+6. **完了したら記録を残す。** 検証された意思決定を本番コードに取り込んだ後、プロトタイプ自体を**一次資料**として保全する。具体的には `main` 以外の使い捨てブランチにコミットし、実装用Issueにそのブランチへのコンテキストポインタを残す。答え（下した結論と、それが解決した疑問）もIssueかコミットに記録する。`main` ブランチに残すのは検証済みの意思決定だけにする。

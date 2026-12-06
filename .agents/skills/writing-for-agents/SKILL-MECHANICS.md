@@ -1,22 +1,22 @@
-# Skill mechanics
+# スキルの仕組み
 
-The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
+[`writing-for-agents`](SKILL.md) のスキル固有の分岐。ドキュメントがスキルであるときに変わる要素（frontmatter、呼び出し方式の選択、ルータースキル）を扱う。それ以外の執筆原則はすべて `SKILL.md` の普遍的リファレンスにある。
 
-## Invocation
+## 呼び出し方式
 
-Two choices, trading the two loads:
+2つの負荷をトレードオフする2つの選択肢がある：
 
-- A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full).
-- A **user-invoked** skill strips the description from the agent's reach: only the human typing its name can invoke it, and no other skill can. Zero context load, but it spends cognitive load: you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
+- **モデル呼び出しスキル**は `description` を保持するため、エージェントが自律的に発火でき、他のスキルからも到達できる。もちろん人間が名前を入力しても呼べる。モデル呼び出しは常にユーザーからの到達を*包含*しており、description はエージェントによる発見性を追加するだけで、人間の手段を奪うことは決してない。description はスキルの最上位コンテキストポインタであり、常時読み込みが強制される――発見性と引き換えの永続的なコンテキスト負荷である。内容がすべてリファレンスであるモデル呼び出しスキルは、共有リファレンスの置き場にもなる。他のスキルから呼び出せるため、複数スキルが必要とするリファレンスを1か所に集約できる。仕組み：`disable-model-invocation` を省略し、トリガー分岐を含んだモデル向けの description を書く（`SKILL.md` のポインタ執筆ルールがそのまま適用される）。
+- **ユーザー呼び出しスキル**は description をエージェントの視界から取り除く。人間が名前を入力したときだけ起動でき、他のスキルからは呼べない。コンテキスト負荷はゼロだが、認知負荷を消費する――存在を覚えておく索引は人間自身になる。仕組み：`disable-model-invocation: true` を設定する。`description` は人間向けになり、トリガー一覧を削った1行サマリーにする。
 
-Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
+モデル呼び出しを選ぶのは、エージェントが自律的に到達する必要があるとき、または他のスキルから到達する必要があるときだけだ。常に手動でしか発火しないならユーザー呼び出しにし、コンテキスト負荷をゼロにする。
 
-Shared reference that two user-invoked skills both need can live in neither: with no descriptions, neither can fire the other. Push it to a plain file outside the skill system: external reference any skill can point at.
+2つのユーザー呼び出しスキルが共に必要とする共有リファレンスは、どちらのスキルにも置けない。description がないため互いに呼び出せないからだ。スキルシステム外のプレーンなファイルに押し出し、どのスキルからも指せる外部リファレンスにする。
 
-## Splitting by invocation
+## 呼び出し方式による分割
 
-The invocation cut of splitting (the sequence cut lives in `SKILL.md`): split off a model-invoked skill when you have a distinct leading word that should trigger it on its own (a trigger word you actually use in your prompts), or another skill must reach it. You pay context load for the new always-loaded description, so that independent reach has to be worth it.
+分割の「呼び出し」切り口（シーケンス切り口は `SKILL.md` にある）。それ単体でトリガーすべき独立したリーディングワード（プロンプトで実際に使うトリガー語）がある場合、または別のスキルから到達する必要がある場合に、モデル呼び出しスキルとして切り出す。常時読み込まれる新しい description のぶんコンテキスト負荷を払うため、その独立した到達経路がコストに見合う必要がある。
 
-## Router skills
+## ルータースキル
 
-When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
+ユーザー呼び出しスキルが増えて覚えきれなくなったとき、積み上がった認知負荷を癒やすのが**ルータースキル**である。他のスキル名とそれぞれをいつ使うかを列挙した1つのユーザー呼び出しスキルであり、人間は多数ではなく1つのスキルだけを覚えておけば済む。ただしヒントを出すだけで発火はできない。ユーザー呼び出しスキルには description がないため、人間以外は到達できないからだ。

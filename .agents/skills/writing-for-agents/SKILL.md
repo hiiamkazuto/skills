@@ -1,81 +1,81 @@
 ---
 name: writing-for-agents
-description: Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.
+description: エージェント向けドキュメントの執筆ガイド。スキルの作成・編集、または AGENTS.md / CLAUDE.md の変更時に使用する。
 ---
 
-Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
+エージェントが読み込むあらゆるドキュメント（スキル、`AGENTS.md` / `CLAUDE.md`、ポインタ経由で参照されるドキュメント）を執筆するためのリファレンス。パッケージングは違っても、書き方は同じである。同じレバーがどのドキュメントも予測可能にする――エージェントは毎回同じ出力を返すのではなく、毎回同じ*プロセス*を辿るからだ。
 
-When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter, invocation choice, and router skills.
+執筆対象がスキルである場合は、frontmatter、呼び出し方式の選択、ルータースキルについて [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) を読むこと。
 
-## Context pointers
+## コンテキストポインタ
 
-A **context pointer** is a reference held in the agent's context that names some out-of-context material and encodes the condition for reaching it. A skill's description is one; a line in `AGENTS.md` naming a doc is the same object. The pointer's _wording_, not its target, decides when the agent reaches the material, and how reliably. A must-have target behind a weakly worded pointer is a variance bug: sharpen the wording first, and inline the material only if sharpening fails.
+**コンテキストポインタ**とは、エージェントのコンテキスト内に保持される参照であり、コンテキスト外にある資料の名前と、それを読みに行く条件を符号化したものである。スキルの description もそれであり、`AGENTS.md` 内のドキュメントを指す1行も同じオブジェクトだ。エージェントがいつその資料に手を伸ばすか、そしてどれだけ確実に伸ばすかを決めるのは、参照先の中身ではなくポインタの*言い回し*である。必須の資料が弱い言い回しのポインタの奥にある状態はばらつきのバグだ。まずは言い回しを研ぎ澄まし、それでも不安定な場合にのみ資料をインライン化する。
 
-A pointer does two jobs: state what the material is, and list the **branches** that should trigger reaching it (a branch is a distinct case the document handles, so different runs take different paths through it). Every word of an always-loaded pointer costs on every turn, so it earns even harder pruning than the body:
+ポインタには2つの役割がある。その資料が何であるかを述べること、そしてそれを読みに行くトリガーとなる**分岐**を列挙すること（分岐とはドキュメントが扱う明確に異なるケースであり、実行ごとに異なるパスを辿る原因になる）。常時読み込まれるポインタは1語ごとに毎ターンコストを払うため、本文以上に厳しく刈り込む必要がある：
 
-- **Front-load the leading word**: the pointer is where it does its triggering work.
-- **One trigger per branch.** Synonyms that rename a single branch are one branch written twice; collapse them and keep only genuinely distinct branches.
-- **Cut identity the body already carries.**
+- **リーディングワードを先頭に置く**：ポインタはトリガーを機能させる最前線である。
+- **1分岐につき1トリガー。** 同じ分岐を言い換えただけの類義語は、1つの分岐を2回書いているにすぎない。統合して本当に異なる分岐だけを残す。
+- **本文がすでに担っている自己紹介は削る。**
 
-## The two loads
+## 2つの負荷
 
-Every document and pointer you add spends one of two budgets:
+ドキュメントやポインタを1つ追加するたびに、次の2つの予算のどちらかを消費する：
 
-- **Context load** is the cost of always-loaded material on the agent's window: an `AGENTS.md` line, a skill description, anything sitting in context every turn, spending tokens and attention whether or not it fires.
-- **Cognitive load** is the cost on the human: which documents exist and when to reach for each. The human is the index. Not a cost to minimise: it is the price of human agency; spend it where human judgement matters, remove it where it does not.
+- **コンテキスト負荷**：エージェントのコンテキストウィンドウに常時載り続ける資料のコスト。`AGENTS.md` の1行、スキルの description など、発火するかどうかに関わらず毎ターン居座ってトークンと注意力を消費するものすべて。
+- **認知負荷**：人間側のコスト。どのドキュメントが存在し、いつどれを使うべきかを覚えておく負担。人間自身が索引になる。これは単に最小化すべきコストではない。人間の主体性の対価であり、人間の判断が重要な場所に使い、不要な場所からは取り除く。
 
-Material reached only through a pointer escapes context load at the price of the pointer's own line; material with no pointer at all rides entirely on cognitive load.
+ポインタ経由でのみ到達する資料は、ポインタ自身の1行分のコストと引き換えにコンテキスト負荷を逃れる。ポインタを一切持たない資料は、すべて認知負荷に乗る。
 
-## Information hierarchy
+## 情報階層
 
-A document is built from two content types: **steps** (the ordered actions the agent performs) and **reference** (definitions, rules, facts consulted on demand). The two mix freely: all steps (a recipe), all reference (a review's rules, this skill), or both. The core decision is where each piece sits on the **information hierarchy**, a ladder ranked by how immediately the agent needs the material:
+ドキュメントは2種類のコンテンツで構成される。**ステップ**（エージェントが順に実行するアクション）と**リファレンス**（必要に応じて参照する定義、ルール、事実）だ。両者は自由に混在できる。すべてステップ（レシピ）、すべてリファレンス（レビュー規約やこのスキル）、あるいはその両方。核心の意思決定は、エージェントがどれだけ即座にそれを必要とするかに応じて、各要素を**情報階層**のどの段に置くかである：
 
-1. **In-file step** is the primary tier: what the agent does, in order.
-2. **In-file reference** is consulted on demand. Often a legitimately flat peer-set (every rule of a review on one rung), which is a fine arrangement, not a smell.
-3. **Disclosed reference** is pushed out into a separate file, reached by a context pointer, loaded only when the pointer fires. Spans a sibling file in the same folder through fully external reference that lives anywhere and any document can point at.
+1. **ファイル内ステップ**が最上位層。エージェントが順番に実行すること。
+2. **ファイル内リファレンス**はオンデマンドで参照される。対等なルールがフラットに並ぶ構成（レビューの全ルールが同じ段に並ぶなど）は正当な配置であり、設計上の欠陥ではない。
+3. **段階的開示リファレンス**は別ファイルに押し出され、コンテキストポインタ経由で到達し、ポインタが発火したときにのみ読み込まれる。同フォルダ内の兄弟ファイルから、どこにでも置けて任意のドキュメントから指せる完全な外部リファレンスまでを含む。
 
-Push too little down and the top bloats; push too much and you hide material the agent actually needs. That tension is the whole decision.
+下に押し出す量が少なすぎると上位が肥大化し、押し出しすぎるとエージェントが本当に必要な資料を隠してしまう。この緊張関係こそが設計判断のすべてである。
 
-**Progressive disclosure** is the move down the ladder (out of the main file and behind a pointer) so the top stays legible. Not primarily a token optimisation: it is how the hierarchy is protected. Branching is the cleanest disclosure test: inline what every branch needs, and push behind a pointer what only some branches reach. When a document has steps, in-file reference that should be disclosed buries them and turns attending to them into a coin-flip: a variance lever, not just a legibility one.
+**段階的開示**とは、上位の可読性を守るために情報階層の下段へ移すこと（メインファイルから切り出してポインタの奥に置くこと）である。主な目的はトークン節約ではなく、情報階層を守ることだ。分岐の有無が最も明快な開示テストになる。すべての分岐で必要なものはインライン化し、一部の分岐でしか到達しないものはポインタの奥へ押し出す。ステップを含むドキュメントにおいて、本来は別ファイルへ切り出すべきファイル内リファレンスを混ぜ込むとステップが埋もれ、ステップに注意が向くかどうかがコイントスになってしまう。これは単なる読みやすさの問題ではなく、出力のばらつきを左右するレバーである。
 
-**Co-location** is the within-file companion: where the ladder decides _how far down_ a piece sits, co-location decides _what sits beside it_ once there. Keep a concept's definition, rules, and caveats under one heading rather than scattered, so reading one part brings its neighbours with it. The test: the document should read like documentation written for the agent. Grouped material reads that way; scattered material does not. (Distinct from duplication: that repeats one meaning in two places; scattering fragments one meaning across many.)
+**近接配置**はファイル内での対になる概念だ。情報階層が要素を*どれだけ下に置くか*を決めるのに対し、近接配置はそこに置いたとき*何を隣に並べるか*を決める。ある概念の定義、ルール、注意点は散らばらせずに1つの見出しの下にまとめ、一部を読めば隣接する情報も一緒に目に入るようにする。テスト基準は「エージェント向けに書かれたドキュメントとして読めるか」だ。まとまった資料はそう読め、散らばった資料はそう読めない。（重複とは別物である。重複は1つの意味を2か所で繰り返すこと、散乱は1つの意味を複数箇所に断片化すること。）
 
-**Sprawl** is the failure mode here: a document simply too long, even when every line is live and unique. Attention thins across the excess, and every extra line is one more to keep relevant. The cure is the ladder: disclose reference behind pointers, and split by branch or sequence so each path carries only what it needs.
+**肥大化**はここでの失敗モードである。すべての行が生きていて重複もしていないのに、ドキュメントが単純に長すぎる状態だ。過剰な量によって注意力が薄まり、1行増えるごとに関連性を維持する負担が増える。治療法は情報階層である。リファレンスを別ファイルへ切り出してポインタの奥に置き、分岐やシーケンスで分割して、各パスが必要なものだけを抱えるようにする。
 
-## Steps and completion criteria
+## ステップと完了条件
 
-Every step ends on a **completion criterion**, the condition that tells the agent the work is done. Two properties make it a lever:
+すべてのステップは**完了条件**――作業が終わったとエージェントに知らせる条件――で終わる。これをレバーにする2つの性質がある：
 
-- **Clarity**: can the agent tell done from not-done? A vague bound ("understanding reached") invites **premature completion**: ending the step before it is genuinely done, attention slipping to _being done_. The visible steps still ahead (the **post-completion steps**) supply the pull; the criterion's clarity is the resistance. Defend in order: **sharpen the bound first** (local and cheap); only if it is irreducibly fuzzy _and_ you observe the rush, hide the later steps by splitting the sequence. Hiding only works across a real context boundary (a hand-off or a subagent dispatch; an inline call leaves the later steps in context and clears nothing).
-- **Demand**: how much it requires. "Every modified model accounted for" forces thorough work where "produce a change list" does not. Demand drives **legwork** (the digging the agent does within the work, latent in the wording rather than written as its own step), and it is not step-bound: "every rule applied" binds a body of flat reference just as "every step done" binds a sequence, which is how an all-reference document still carries an exhaustiveness bar.
+- **明確さ**：エージェントは「完了」と「未完了」を区別できるか？曖昧な境界（「理解に達した」）は**早すぎる完了**を招く。本当に終わる前にステップを切り上げ、注意が*終わらせること*へ滑ってしまう。まだ先に見えている後続ステップ（**完了後ステップ**）が前へ引っ張る力を生み、完了条件の明確さがそれへの抵抗力になる。防御の順序はこうだ。まず**境界を研ぎ澄ます**（局所的で低コスト）。どうしても本質的に曖昧*かつ*先急ぎが実際に観察された場合にのみ、シーケンスを分割して後続ステップを視界から隠す。隠蔽が効くのは本物のコンテキスト境界（ハンドオフやサブエージェント起動）を挟んだときだけである。インライン呼び出しは後続ステップをコンテキストに残したままなので何も消えない。
+- **要求水準**：どれだけ多くを求めるか。「変更されたすべてのモデルを漏れなく説明する」は徹底した作業を強制するが、「変更一覧を作成する」はそうではない。要求水準は**下調べの労力**（独立したステップとして書かれるのではなく、言い回しの中に潜んでエージェントに掘り下げを促す力）を駆動する。これはステップに限った話ではない。「すべてのステップを完了する」が手順書を縛るように、「すべてのルールを適用する」はフラットなリファレンス群を縛る。こうしてリファレンスのみのドキュメントも網羅性の基準を持てる。
 
-The strongest criteria are both checkable and exhaustive.
+最強の完了条件は、検証可能かつ網羅的なものである。
 
-## When to split
+## 分割すべきとき
 
-Splitting one document into two spends one of the two loads, so split only when the cut earns it:
+1つのドキュメントを2つに分けると2つの負荷のどちらかを消費するため、分割がコストに見合うときにだけ行う：
 
-- **By sequence**: split a run of steps where the post-completion steps tempt the agent to rush the one in front of it. Keeping them out of view drives more legwork on the current task. Beware the reverse: merging sequences exposes each step's later steps to what follows, inviting premature completion.
-- **By invocation**, skill-specific: see [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md).
+- **シーケンスによる分割**：完了後ステップが視界にあるせいで、エージェントが目の前のステップを急いで片付けてしまう箇所で手順を分ける。先を視界から外すことで、現在のタスクへの下調べが深まる。逆にも注意する。シーケンスを統合すると各ステップに後続ステップが露出し、早すぎる完了を招く。
+- **呼び出し方式による分割**（スキル固有）：[`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) を参照。
 
-## Leading words
+## リーディングワード
 
-A **leading word** is a compact concept already living in the model's pretraining that the agent thinks with while running the document (_lesson_, _fog of war_, _tracer bullets_). Repeated as a token, never as a sentence, it accumulates a distributed definition and anchors a whole region of behaviour in the fewest tokens, by recruiting priors the model already holds. Coining your own works if you define it clearly, but a made-up word recruits no priors: you pay in definition tokens what a pretrained word gives free; reach for an existing word first.
+**リーディングワード**とは、モデルの事前学習の中にすでに住みついているコンパクトな概念であり、エージェントがドキュメントを実行しながら思考の足場にする言葉である（_lesson_, _fog of war_, _tracer bullets_ など）。文章としてではなくトークンとして繰り返すことで、分散された定義が蓄積し、モデルがすでに持つ事前知識を呼び出すことで最小限のトークンで行動領域全体を錨止めできる。独自の造語も明確に定義すれば機能するが、造語は事前知識を呼び出せない。既存の言葉なら無料で得られるものを定義トークンで支払うことになる。まずは既存の言葉を探せ。
 
-It anchors twice. In the body, _execution_: the agent reaches for the same behaviour every time the word appears, and inside flat reference it focuses attention on a class of thing to look for. In a pointer, _invocation_: when the same word lives in your prompts, your docs, and your codebase, the agent links that shared language to the material and reaches it more reliably.
+リーディングワードは2か所で錨を下ろす。本文では*実行*。その言葉が現れるたびにエージェントは同じ振る舞いを引き出し、フラットなリファレンス内では探すべき対象クラスへ注意を集中させる。ポインタでは*呼び出し*。プロンプト、ドキュメント、コードベースに同じ言葉が生きているとき、エージェントはその共有言語を資料と結びつけ、より確実に参照する。
 
-Hunt for opportunities to refactor with leading words. A triad spelled out at three sites, a pointer spending a sentence to gesture at one idea. Each is a passage begging to collapse into a single token:
+リーディングワードによるリファクタリングの機会を探せ。3か所で毎回書き下されている三拍子の説明、1つのアイデアをほのめかすために1文丸ごと使っているポインタ。それらはすべて1語に圧縮されるのを待っている箇所だ：
 
-- "fast, deterministic, low-overhead" → _tight_ (a _tight_ loop).
-- "a loop you believe in" → _red_, turning a fuzzy gate into a binary observable state (the loop goes _red_ on the bug, or it doesn't).
+- 「高速で、決定論的で、オーバーヘッドが低い」→ *tight*（*tight* なループ）。
+- 「信用できるループ」→ *red*。曖昧な関門を二値の観測可能な状態に変える（バグに対してループが *red* になるか、ならないか）。
 
-You win twice: fewer tokens, and a sharper hook for the agent to hang its thinking on. Assume every document is carrying restatements that leading words retire. Go find them.
+一石二鳥である。トークンが減り、エージェントが思考を引っ掛けるフックも鋭くなる。どのドキュメントにもリーディングワードで置き換えられる言い換えが潜んでいると仮定して、探し出せ。
 
-**Negation** is the failure mode beside this lever: steering by prohibition drags the forbidden behaviour into context and makes it _more_ available, not less. _Don't think of an elephant_, and the elephant is all there is; the negation is a weak modifier the strongly-activated concept overruns, so the ban half-reads as an instruction to do the thing. Prompt the **positive**: state the target behaviour ("write one-line comments") so the banned one is never spoken. A prohibition earns its place only as a hard guardrail you cannot phrase positively; even then, pair it with the positive target so attention lands on what to do.
+**否定形**はこのレバーの隣にある失敗モードである。禁止によって誘導すると、禁じたはずの振る舞いがコンテキストに引きずり出され、むしろ*使われやすく*なる。「*象を思い浮かべるな*」と言えば、頭の中は象一色になる。否定は弱い修飾子なので強く活性化された概念に押し切られ、禁止文は半分「それをやれ」という指示として読まれてしまう。**肯定形**でプロンプトを書くこと。望ましい振る舞い（「1行コメントを書く」）を述べれば、禁じたい振る舞いはそもそも口に上らない。禁止が居場所を得るのは肯定形で言い換えられない絶対的なガードレールだけであり、その場合も注意が「やるべきこと」に着地するよう肯定的な目標と対にする。
 
-## Pruning
+## 刈り込み
 
-- Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. **Duplication** (the same meaning in more than one place) costs maintenance and tokens, and inflates a meaning's prominence on the ladder past its real rank. (The accidental inverse of a leading word, which repeats a token on purpose, never the meaning.)
-- The **environment** is a source of truth too (`package.json` scripts, config files, the directory layout, `--help` output), and a document that restates it is a **cache**: a copy of a lookup, earning its load only when the lookup is expensive. Cache what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the gotcha no config confesses. Leave the one-file, one-command lookups to the environment, where they cannot go stale.
-- Check every line for **relevance**: does it still bear on what the document does? A line loses relevance by never bearing on the task (mere exposition, or a branch that should be disclosed) or by going stale as the behaviour or world it describes changes. Shorter documents are easier to keep relevant. Without a pruning discipline the default fate is **sediment**: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live.
-- Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing. The test (does it change behaviour versus the default?) is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. The test also grades leading words: a word too weak to beat the default (_be thorough_ when the agent is already thorough-ish) is a no-op, and the fix is a stronger word (_relentless_), not a different technique.
+- 各意味を**単一の信頼できる情報源**に保つ。権威ある場所を1か所にすれば、振る舞いの変更は1か所の編集で済む。**重複**（同じ意味を複数箇所に置くこと）はメンテナンスコストとトークンを浪費し、その意味の階層上の存在感を本来の格以上に膨らませてしまう。（トークンを意図的に繰り返すが意味は繰り返さないリーディングワードの、意図せざる逆パターンである。）
+- **環境**もまた信頼できる情報源である（`package.json` のスクリプト、設定ファイル、ディレクトリ構成、`--help` の出力）。それを書き写したドキュメントは**キャッシュ**にすぎず、参照コストが高い場合にのみ負荷に見合う。見ても分からないものだけをキャッシュせよ――暗黙の規約、選択の裏にある理由、どの設定ファイルも告白しない落とし穴。1ファイル・1コマンドで調べられることは環境に任せよ。そこにあれば陳腐化しない。
+- すべての行の**関連性**をチェックする。その行は今もドキュメントの目的に寄与しているか？行が関連性を失うのは、タスクに一切寄与していない場合（単なる講釈や、本来は別ファイルへ切り出すべき分岐）か、記述している振る舞いや世界が変わって陳腐化した場合だ。短いドキュメントほど関連性を保ちやすい。刈り込みの規律がなければ、デフォルトの末路は**堆積物**である。追加は安全に感じ、削除は危険に感じるため古い層が積み重なり、やがてまだ生きている部分を見つけるために地層を掘削する羽目になる。
+- 1文ずつ **no-op** を狩る。モデルがデフォルトですでに従っている指示は、何も言わずに負荷だけ払っている。テスト基準（「デフォルトと比べて振る舞いが変わるか？」）は読み手相対ではなくモデル相対である。no-op かどうかで2人の意見が割れるのはデフォルト認識が違うからであり、議論ではなくドキュメントを実行して決着をつける。テストに落ちた文は単語を削るのではなく文ごと削除する。このテストはリーディングワードの採点にも使える。デフォルトに勝てない弱い言葉（すでにそこそこ丁寧なエージェントに対する「*丁寧にやれ*」）は no-op であり、処方箋は別のテクニックではなく、より強い言葉（*容赦なく*）である。

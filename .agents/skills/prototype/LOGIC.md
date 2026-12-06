@@ -1,67 +1,67 @@
-# Logic Prototype
+# ロジックプロトタイプ
 
-A single, self-contained HTML file (a **shareable demo**) that lets anyone drive a state model by clicking buttons. Use this when the question is about **business logic, state transitions, or data shape**: the kind of thing that looks reasonable on paper but only feels wrong once you push it through real cases.
+誰でもボタンをクリックして状態モデルを動かせる、単一で自己完結したHTMLファイル（**共有可能なデモ**）。**ビジネスロジック、状態遷移、データ構造**に関する疑問――紙の上ではもっともに見えるのに、実際のケースを通してみて初めて違和感に気づく類の疑問――に使う。
 
-Because it's one file with nothing to install, you can hand it to a non-developer (a designer, a PM, a domain expert) and let them feel the model for themselves. So it speaks their language, not the code's.
+インストール不要の単一ファイルなので、非開発者（デザイナー、PM、ドメインエキスパート）に渡してモデルの手触りを直接体験してもらえる。そのため、コードの言葉ではなく彼らの言葉（ドメイン言語）で書く。
 
-## When this is the right shape
+## この形が適しているとき
 
-- "I'm not sure if this state machine handles the edge case where X then Y."
-- "Does this data model actually let me represent the case where..."
-- "I want to feel out what the API should look like before writing it."
-- Anything where someone wants to **press buttons and watch state change**.
+- 「Xの後にYが起きたときのエッジケースをこのステートマシンが正しく扱えるか不安だ。」
+- 「このデータモデルで、〜というケースを本当に表現できるだろうか？」
+- 「実装する前にAPIの手触りを確かめたい。」
+- 要するに、**ボタンを押して状態が変化する様子を見たい**あらゆる場面。
 
-If the question is "what should this look like," this is the wrong branch. Use [UI.md](UI.md).
+もし疑問が「どんな見た目にすべきか」なら、この分岐は間違いである。[UI.md](UI.md) を使うこと。
 
-## Process
+## プロセス
 
-### 1. State the question
+### 1. 疑問を明文化する
 
-Before writing code, write down what state model and what question you're prototyping. One paragraph, at the top of the demo (in a visible intro, not just a comment). A logic prototype that answers the wrong question is pure waste, so make the question explicit so it can be checked later, whether the user is watching now or returning to it AFK.
+コードを書く前に、どの状態モデルとどの疑問をプロトタイピングするのかを書き出す。デモの冒頭（コメントだけでなく目に見える導入文として）に1段落で記す。間違った疑問に答えるロジックプロトタイプは完全な無駄なので、ユーザーが今見ている場合でも後から戻ってきて見る場合でも検証できるよう、疑問を明示しておく。
 
-### 2. Isolate the logic in a portable module
+### 2. ロジックを移植可能なモジュールに分離する
 
-Put the actual logic (the bit that's answering the question) in a single `<script>` block written as a small, pure module that could be lifted out and dropped into the real codebase later. The page around it is throwaway; this module isn't.
+実際のロジック（疑問に答える核心部分）を1つの `<script>` ブロックにまとめ、後からそのまま抜き出して本番コードベースに持ち込める小さく純粋なモジュールとして書く。周囲のページは使い捨てだが、このモジュールは使い捨てではない。
 
-The right shape depends on the question:
+適切な形は疑問によって決まる：
 
-- **A pure reducer**: `(state, action) => state`. Good when actions are discrete events and state is a single value.
-- **A state machine**: explicit states and transitions. Good when "which actions are even legal right now" is part of the question.
-- **A small set of pure functions** over a plain data type. Good when there's no implicit current state, just transformations.
-- **A class or module with a clear method surface** when the logic genuinely owns ongoing internal state.
+- **純粋なReducer**：`(state, action) => state`。アクションが離散的なイベントで、状態が単一の値のときに適している。
+- **ステートマシン**：明示的な状態と遷移。「今どのアクションがそもそも許可されているか」が疑問に含まれるときに適している。
+- **プレーンなデータ型に対する小さな純粋関数群**：暗黙の現在状態がなく、単なる変換のときに適している。
+- **明確な公開インターフェースを持つクラスまたはモジュール**：ロジックが本質的に継続的な内部状態を所有するとき。
 
-Pick whichever shape best fits the question being asked, *not* whichever is easiest to wire to a page. Keep it pure: no DOM, no `document`, no button handlers reaching inside it. The page calls into it; nothing flows the other direction. This is what makes the prototype useful past its own lifetime: once the question's answered, the validated reducer / machine / function set lifts into the real module on its own.
+ページと繋ぎやすい形ではなく、問われている疑問に最もフィットする形を選ぶこと。純粋さを保つ。DOMも `document` も、内部に手を突っ込むボタンハンドラも一切入れない。ページがモジュールを呼び出す一方向だけにする。これこそがプロトタイプ自身の寿命を超えて価値を残す理由であり、疑問が解決すれば、検証済みのReducer／マシン／関数群をそのまま本番モジュールへ移植できる。
 
-### 3. Build the shareable HTML file
+### 3. 共有可能なHTMLファイルを構築する
 
-One file, plain HTML/CSS/JS: no framework, no bundler, no server, everything inline so it opens by double-click and survives being emailed around. Anyone should be able to run it by opening it.
+1ファイル、素のHTML/CSS/JSで書く。フレームワークなし、バンドラーなし、サーバーなし。すべてをインラインにし、ダブルクリックで開け、メールで送っても壊れないようにする。誰でもファイルを開くだけで動かせる状態にする。
 
-Write it for a non-developer. Every label is in **domain language**, not code: buttons and state read like the business, not the reducer. Explain in plain words what's happening.
+非開発者向けに書く。すべてのラベルはコードではなく**ドメイン言語**にする。ボタンや状態はReducerではなくビジネスの言葉として読めるようにし、何が起きているかを平易な言葉で説明する。
 
-Lay it out with a clean hierarchy, top to bottom:
+上から下へ、クリーンな階層でレイアウトする：
 
-1. **Title and one-line explanation** of what this demo lets you explore (the question from step 1).
-2. **Current state**: the full relevant state, rendered as a readable panel (labelled fields, not a raw JSON dump), re-rendered after every click so the change is visible. Where it helps a non-developer follow, call out what just changed.
-3. **Free-play buttons**: one button per action, always available, so anyone can poke at the model in any order. Each click dispatches its action and re-renders the state.
-4. **Guided walkthroughs**: a set of **scenarios**, one per tab. Each tab holds a short plain-language description of the scenario (the situation it sets up and what to watch for) and underneath it, the ordered **buttons to press** for that scenario. Each step is a real button: clicking it performs that action and moves to the next step. Starting a walkthrough resets to a known initial state so the scenario runs the same way every time.
+1. **タイトルと1行の説明**：このデモで何を探索できるのか（ステップ1の疑問）。
+2. **現在の状態**：関連する状態全体を読みやすいパネル（生のJSONダンプではなくラベル付きのフィールド）として描画し、クリックのたびに再描画して変化が見えるようにする。非開発者が追いやすいよう、直前に何が変わったかを適宜強調する。
+3. **フリープレイ用ボタン**：アクションごとに1つのボタンを常時表示し、誰でも好きな順番でモデルを触れるようにする。クリックごとにアクションをディスパッチし、状態を再描画する。
+4. **ガイド付きウォークスルー**：**シナリオ**の一覧をタブごとに1つ配置する。各タブにはシナリオの短い平易な説明（設定される状況と注目すべきポイント）を置き、その下にそのシナリオで**押すべきボタン**を順番に並べる。各ステップは実際のボタンになっており、クリックするとそのアクションが実行されて次のステップへ進む。ウォークスルーを開始すると既知の初期状態にリセットされ、毎回同じように再現できるようにする。
 
-Choose scenarios that demonstrate the awkward cases, the ones hard to reason about on paper: the happy path, a tricky edge case, an attempt at something that should be illegal.
+紙の上では考えにくい厄介なケース――ハッピーパス、トリッキーなエッジケース、本来は禁止されるべき操作の試み――を示すシナリオを選ぶ。
 
-Keep it beautiful but restrained: clean typography, generous spacing, one accent colour. No animations, no gimmicks: nothing that competes with the state and the buttons.
+美しくも抑制されたデザインにする。整ったタイポグラフィ、ゆとりある余白、アクセントカラーは1色。アニメーションやギミックは不要。状態とボタンの邪魔になるものは一切置かない。
 
-### 4. Hand it over
+### 4. 手渡す
 
-Send them the file, or open it for them. They'll click through the walkthroughs and free-play whenever they get to it; the interesting moments are when they say "wait, that shouldn't be possible" or "huh, I assumed X would be different"; those are the bugs in the _idea_, which is the whole point. If they want new actions or a new scenario, add them. Prototypes evolve.
+ファイルを送るか、その場で開いて見せる。相手は自分のタイミングでウォークスルーやフリープレイをポチポチ試す。最も価値がある瞬間は、「あれ、これはできちゃダメなはず」「へえ、Xは違う動きをすると思っていた」と言われたときだ。それこそが*アイデア*のバグであり、プロトタイプを作る目的そのものである。新しいアクションやシナリオを欲しがったら追加する。プロトタイプは進化するものだ。
 
-### 5. Capture the answer and the prototype
+### 5. 答えとプロトタイプを記録する
 
-Once the prototype has answered its question, capture the answer, then capture the prototype the way the [SKILL](SKILL.md) describes. The logic-specific mapping: the validated reducer / machine / function set lifts into the real module (the decision, absorbed); the HTML shell rides along to the throwaway branch that keeps the prototype as a primary source, and being one self-contained file, it stays trivially re-runnable there.
+プロトタイプが疑問に答え終えたら、その答えを記録し、[SKILL](SKILL.md) の説明通りにプロトタイプを保全する。ロジック固有の対応付けとしては、検証済みのReducer／マシン／関数群を本番モジュールへ移植し（意思決定の取り込み）、HTMLシェルは一次資料として使い捨てブランチへ逃がす。単一の自己完結ファイルなので、そのブランチ上でいつでも簡単に再実行できる。
 
-## Anti-patterns
+## アンチパターン
 
-- **Don't add tests.** A prototype that needs tests is no longer a prototype.
-- **Don't wire it to the real database.** Use in-memory state unless the question is specifically about persistence.
-- **Don't generalise.** No "what if we wanted to support X later." The prototype answers one question.
-- **Don't blur the logic and the page together.** If the pure module references the DOM, `document`, or button handlers, it's no longer liftable. Keep the page as a thin shell over a pure module.
-- **Don't reach for a framework, bundler, or server.** One file the recipient double-clicks; a React app or a dev server defeats "shareable".
-- **Don't ship the HTML shell into production.** The page is optimised for being clicked through by hand. The logic module behind it is the bit worth keeping.
+- **テストを書かない。** テストが必要なプロトタイプは、もはやプロトタイプではない。
+- **本番データベースに繋がない。** 疑問が明確に永続化に関するものでない限り、インメモリの状態を使う。
+- **一般化しない。** 「将来Xをサポートしたくなったらどうしよう」は不要。プロトタイプが答える疑問は1つだけだ。
+- **ロジックとページを混ぜない。** 純粋モジュールがDOMや `document` やボタンハンドラを参照していたら、もう移植できない。ページは純粋モジュールを包む薄い殻にとどめる。
+- **フレームワーク、バンドラー、サーバーに手を出さない。** 受け取った人がダブルクリックで開ける1ファイルが命。Reactアプリや開発サーバーは「共有可能」を台無しにする。
+- **HTMLシェルを本番に出荷しない。** ページは手でポチポチ試すために最適化されたものだ。残す価値があるのはその裏にあるロジックモジュールである。

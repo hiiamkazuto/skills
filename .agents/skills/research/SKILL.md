@@ -1,12 +1,12 @@
 ---
 name: research
-description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
+description: 信頼性の高い一次情報源をもとに疑問を調査し、その結果をリポジトリ内にMarkdownファイルとしてまとめる。ユーザーがトピックの調査、ドキュメントやAPIの事実収集、またはバックグラウンドエージェントへの調査委任を求めるときに使用する。
 ---
 
-Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
+調査を行うために**バックグラウンドエージェント**を起動し、それが資料を読んでいる間も自分の作業を続けられるようにする。新しいコンテキストウィンドウで開始すること。
 
-Its job:
+バックグラウンドエージェントの役割：
 
-1. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
-2. Write the findings to a single Markdown file, citing each claim's source.
-3. Save it where the repo already keeps such notes; match the existing convention, and if there is none, put it somewhere sensible and say where.
+1. 二次記事ではなく**一次情報源**（公式ドキュメント、ソースコード、仕様書、ファーストパーティAPI）にあたって疑問を調査する。すべての主張について、それを所有する元の情報源まで遡って確認する。
+2. 各主張の出典を明記したうえで、調査結果を1つのMarkdownファイルにまとめる。
+3. リポジトリ内で同様のノートを置いている場所があればその慣例に合わせて保存する。慣例がなければ妥当な場所に保存し、保存先を報告する。

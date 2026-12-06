@@ -1,75 +1,75 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "現在の会話内容を仕様書にまとめ、プロジェクトのIssueトラッカーに公開する。インタビューは行わず、すでに議論した内容だけを統合する。"
 disable-model-invocation: true
 ---
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
+このスキルは、現在の会話コンテキストとコードベースの理解をもとに仕様書を生成する。ユーザーへのインタビューは行わず、すでに把握している内容だけを統合すること。
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Issueトラッカーの情報はすでに提供されているはずである。もし提供されていなければ、ユーザーに `/setup-skills` を実行するよう伝える。
 
-## Process
+## プロセス
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
+1. まだ確認していなければ、リポジトリを探索してコードベースの現状を把握する。仕様書全体を通じてプロジェクトのドメイン用語集の語彙を使い、変更対象領域にあるADRを尊重する。
 
-2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
+2. 機能をテストする境界をスケッチする。新しい境界を作るより既存のテスト境界を優先し、可能な限り上位のテスト境界を使う。新しい境界が必要な場合も、可能な限り高い階層で提案する。コードベース全体でテスト境界は少ないほど良い――理想は1つである。
 
-Check with the user that these seams match their expectations.
+これらのテスト境界がユーザーの期待と一致しているか確認する。
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. 下記のテンプレートを使って仕様書を作成し、プロジェクトのIssueトラッカーに公開する。
 
 <spec-template>
 
-## Problem Statement
+## 課題
 
-The problem that the user is facing, from the user's perspective.
+ユーザーが直面している課題を、ユーザー視点で記述する。
 
-## Solution
+## 解決策
 
-The solution to the problem, from the user's perspective.
+課題に対する解決策を、ユーザー視点で記述する。
 
-## User Stories
+## ユーザーストーリー
 
-A LONG, numbered list of user stories. Each user story should be in the format of:
+番号付きの非常に長いユーザーストーリー一覧。各ユーザーストーリーは次の形式にする：
 
-1. As an <actor>, I want a <feature>, so that <benefit>
+1. <アクター> として、<機能> が欲しい。それにより <利点> を得られるようにするため。
 
 <user-story-example>
-1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
+1. モバイルバンキングの顧客として、自分の口座残高を確認したい。それにより支出についてより適切な判断ができるようにするため。
 </user-story-example>
 
-This list of user stories should be extremely extensive and cover all aspects of the feature.
+このユーザーストーリー一覧は極めて網羅的にし、機能のあらゆる側面をカバーすること。
 
-## Implementation Decisions
+## 実装上の決定
 
-A list of implementation decisions that were made. This can include:
+下された実装上の意思決定の一覧。以下を含められる：
 
-- The modules that will be built/modified
-- The interfaces of those modules that will be modified
-- Technical clarifications from the developer
-- Architectural decisions
-- Schema changes
-- API contracts
-- Specific interactions
+- 新規構築・変更するモジュール
+- 変更するモジュールのインターフェース
+- 開発者からの技術的な明確化事項
+- アーキテクチャ上の決定
+- スキーマ変更
+- APIコントラクト
+- 特定のインタラクション
 
-Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
+具体的なファイルパスやコードスニペットは含めないこと。すぐに古くなってしまうため。
 
-Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+例外：プロトタイプによって、文章よりも正確に意思決定を表現するスニペット（ステートマシン、Reducer、スキーマ、型定義など）が生まれた場合は、該当する意思決定の中にインラインで記載し、プロトタイプ由来であることを簡潔に注記する。動くデモ丸ごとではなく、意思決定が凝縮された重要部分だけに絞り込むこと。
 
-## Testing Decisions
+## テスト方針
 
-A list of testing decisions that were made. Include:
+下されたテスト上の意思決定の一覧。以下を含める：
 
-- A description of what makes a good test (only test external behavior, not implementation details)
-- Which modules will be tested
-- Prior art for the tests (i.e. similar types of tests in the codebase)
+- 良いテストの条件（実装の詳細ではなく外部の振る舞いだけをテストする）
+- テスト対象となるモジュール
+- テストの先行事例（コードベース内の同種のテスト）
 
-## Out of Scope
+## スコープ外
 
-A description of the things that are out of scope for this spec.
+この仕様書の対象外となる事項の説明。
 
-## Further Notes
+## 補足事項
 
-Any further notes about the feature.
+この機能に関するその他の補足事項。
 
 </spec-template>
