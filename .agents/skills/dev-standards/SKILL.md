@@ -15,7 +15,7 @@ disable-model-invocation: true
 - 言語・ランタイム・パッケージ管理設定（`package.json`、`pyproject.toml`、`Cargo.toml`、`Makefile` 等）
 - 静的解析・フォーマット設定（リンター、フォーマッター、型チェッカー、`.editorconfig`、pre-commit 等）
 - CI/CD設定（`.github/workflows/` 等）
-- 既存のドキュメント（`AGENTS.md`、`CLAUDE.md`、`CONTRIBUTING.md`、`GLOSSARY.md`、`docs/`、ADR 等）
+- 既存のドキュメント（`AGENTS.md`、`GLOSSARY.md`、`docs/`、ADR 等）
 
 環境から確定できる事実は前提として整理し、すでに決まっていることをユーザーに尋ねない。既存の標準ドキュメントがある場合は、変更・追記したい差分に焦点を当てる。
 

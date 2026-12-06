@@ -49,4 +49,4 @@ disable-model-invocation: true
 - PR本文の作成（`pr`）
 - 用語集（`GLOSSARY.md`）やADR単体の整備（`domain-language`）
 - 思考の壁打ち・質問攻め単体（`grilling`）
-- スキルや `AGENTS.md` / `CLAUDE.md` の執筆・編集（`writing-for-agents`）
+- スキルや `AGENTS.md` の執筆・編集（`writing-for-agents`）
