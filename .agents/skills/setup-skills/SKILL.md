@@ -35,7 +35,7 @@ disable-model-invocation: true
 
 **セクションA：Issueトラッカー**
 
-> 説明：「Issueトラッカー」とはこのリポジトリでIssueを管理する場所です。`yatagarasu` や `to-spec` といったスキルがここを読み書きします。`gh issue create` を呼ぶのか、`.scratch/` 配下にMarkdownファイルを書くのか、あるいは別のワークフローに従うのかを伝える必要があります。このリポジトリで実際に作業を追跡している場所を選んでください。
+> 説明：「Issueトラッカー」とはこのリポジトリでIssueを管理する場所です。`yatagarasu`、`to-spec`、`to-tickets` といったスキルがここを読み書きします。`gh issue create` を呼ぶのか、`.scratch/` 配下にMarkdownファイルを書くのか、あるいは別のワークフローに従うのかを伝える必要があります。このリポジトリで実際に作業を追跡している場所を選んでください。
 
 デフォルトの姿勢：これらのスキルはGitHub向けに設計されている。`git remote` がGitHubを指していればGitHubを提案する。それ以外の場合（またはユーザーが希望する場合）は以下を提示する：
 
